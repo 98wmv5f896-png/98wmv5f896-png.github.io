@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -8,9 +9,9 @@
 </head>
 <body>
   <h1>فسحني</h1>
-  <p>أهلاً بك في تطبيق فسحني (نسخة Testnet).</p>
-  <button id="login-btn">دخول بحساب Pi</button>
-  <p id="result"></p>
+  <p>أهلاً بك في تطبيق فسحني.</p>
+  <button id="pi-login-btn">دخول بحساب Pi</button>
+  <p id="pi-status"></p>
 
   <script>
     const Pi = window.Pi;
@@ -18,20 +19,20 @@
       Pi.init({ version: "2.0", sandbox: true });
     }
 
-    document.getElementById("login-btn").addEventListener("click", async () => {
-      const result = document.getElementById("result");
+    document.getElementById("pi-login-btn").addEventListener("click", async () => {
+      const status = document.getElementById("pi-status");
       if (!Pi) {
-        result.textContent = "افتح الصفحة داخل Pi Browser لتجربة الدخول.";
+        status.textContent = "افتح الصفحة داخل Pi Browser لتجربة الدخول.";
         return;
       }
       try {
         const auth = await Pi.authenticate(["username"], (payment) => {
           console.log("معاملة غير مكتملة:", payment);
         });
-        result.textContent = "تم الدخول بنجاح: " + auth.user.username;
-      } catch (e) {
-        result.textContent = "حصل خطأ أثناء تسجيل الدخول.";
-        console.error(e);
+        status.textContent = "تم الدخول بنجاح: " + auth.user.username;
+      } catch (err) {
+        status.textContent = "تعذر تسجيل الدخول في وضع الاختبار.";
+        console.error(err);
       }
     });
   </script>

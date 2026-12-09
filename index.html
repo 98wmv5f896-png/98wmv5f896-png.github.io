@@ -3,15 +3,31 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>فسحني | fas7ny</title>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 16px; background: #faf7fc; }
+    h1 { color: #6b3d8f; margin: 0 0 8px; }
+    button { background: #6b3d8f; color: #fff; border: 0; border-radius: 12px; padding: 12px 20px; font-size: 16px; }
+    .card { background: #fff; border-radius: 14px; padding: 14px; margin: 10px 0; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+    .card h3 { margin: 0 0 4px; }
+    .tag { color: #6b3d8f; font-size: 14px; }
+    #places { display: none; }
+  </style>
 </head>
 <body>
   <h1>فسحني</h1>
   <p>أهلاً بك في تطبيق فسحني.</p>
   <button id="pi-login-btn">دخول بحساب Pi</button>
   <p id="pi-status"></p>
+
+  <div id="places">
+    <h2>أماكن للخروج</h2>
+    <div class="card"><h3>كافيه الحديقة</h3><span class="tag">كافيه · مثال</span></div>
+    <div class="card"><h3>مطعم النيل</h3><span class="tag">مطعم · مثال</span></div>
+    <div class="card"><h3>حديقة الأسرة</h3><span class="tag">حديقة · مثال</span></div>
+  </div>
 
   <script>
     const Pi = window.Pi;
@@ -22,16 +38,17 @@
     document.getElementById("pi-login-btn").addEventListener("click", async () => {
       const status = document.getElementById("pi-status");
       if (!Pi) {
-        status.textContent = "افتح الصفحة داخل Pi Browser لتجربة الدخول.";
+        status.textContent = "افتح الصفحة من داخل Pi Browser.";
         return;
       }
       try {
-        const auth = await Pi.authenticate(["username"], (payment) => {
+        const auth = await Pi.authenticate(["username"], function (payment) {
           console.log("معاملة غير مكتملة:", payment);
         });
         status.textContent = "تم الدخول بنجاح: " + auth.user.username;
+        document.getElementById("places").style.display = "block";
       } catch (err) {
-        status.textContent = "تعذر تسجيل الدخول في وضع الاختبار.";
+        status.textContent = "في وضع الاختبار: لم يكتمل الدخول.";
         console.error(err);
       }
     });

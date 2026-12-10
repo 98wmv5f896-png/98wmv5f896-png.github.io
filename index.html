@@ -1,104 +1,55 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>فسحني | fas7ny</title>
-  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-  <style>
-    body { font-family: sans-serif; margin: 0; padding: 16px; background: #faf7fc; }
-    h1 { color: #6b3d8f; margin: 0 0 8px; }
-    button { background: #6b3d8f; color: #fff; border: 0; border-radius: 12px; padding: 12px 20px; font-size: 16px; }
-    .card { background: #fff; border-radius: 14px; padding: 14px; margin: 10px 0; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
-    .card h3 { margin: 0 0 4px; }
-    .tag { color: #6b3d8f; font-size: 14px; }
-    .dist { float: left; color: #888; font-size: 14px; }
-    #places { display: none; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فسحني</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+body{font-family:sans-serif;background:#f9f7fc;padding:16px}
+h1{color:#643f8b}
+button{background:#643f8b;color:#fff;border:0;border-radius:12px;padding:14px 20px;font-size:17px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-top:10px}
+</style>
 </head>
 <body>
-  <h1>فسحني</h1>
-  <p>أهلاً بك في تطبيق فسحني.</p>
-  <button id="pi-login-btn">دخول بحساب Pi</button>
-  <p id="pi-status"></p>
-
-  <div id="places">
-    <h2>أماكن للخروج</h2>
-    <button id="near-btn">أقرب الأماكن ليا 📍</button>
-    <p id="geo-status"></p>
-    <div id="list"></div>
-  </div>
-
-  <script>
-    const PLACES = [
-      { name: "حديقة الأزهر", type: "حديقة", lat: 30.0406, lng: 31.2638 },
-      { name: "خان الخليلي", type: "تسوق وكافيهات", lat: 30.0478, lng: 31.2623 },
-      { name: "برج القاهرة", type: "معلم", lat: 30.0459, lng: 31.2243 },
-      { name: "كورنيش المعادي", type: "كورنيش", lat: 29.9602, lng: 31.2569 },
-      { name: "سيتي ستارز", type: "مول ومطاعم", lat: 30.0731, lng: 31.3456 },
-      { name: "أهرامات الجيزة", type: "معلم", lat: 29.9792, lng: 31.1342 }
-    ];
-
-    function distKm(a, b, c, d) {
-      const R = 6371, rad = Math.PI / 180;
-      const dLat = (c - a) * rad, dLng = (d - b) * rad;
-      const x = Math.sin(dLat / 2) ** 2 +
-        Math.cos(a * rad) * Math.cos(c * rad) * Math.sin(dLng / 2) ** 2;
-      return 2 * R * Math.asin(Math.sqrt(x));
-    }
-
-    function render(list) {
-      document.getElementById("list").innerHTML = list.map(p =>
-        '<div class="card"><h3>' + p.name + '</h3>' +
-        '<span class="tag">' + p.type + ' · مثال</span>' +
-        (p.d !== undefined ? '<span class="dist">' + p.d.toFixed(1) + ' كم</span>' : '') +
-        '</div>'
-      ).join("");
-    }
-    render(PLACES);
-
-    document.getElementById("near-btn").addEventListener("click", () => {
-      const gs = document.getElementById("geo-status");
-      if (!navigator.geolocation) {
-        gs.textContent = "الموقع غير متاح على جهازك.";
-        return;
-      }
-      gs.textContent = "جاري تحديد موقعك...";
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          const { latitude, longitude } = pos.coords;
-          const sorted = PLACES
-            .map(p => ({ ...p, d: distKm(latitude, longitude, p.lat, p.lng) }))
-            .sort((x, y) => x.d - y.d);
-          render(sorted);
-          gs.textContent = "الأماكن مرتبة من الأقرب للأبعد.";
-        },
-        () => { gs.textContent = "لم يتم السماح بالموقع."; }
-      );
-    });
-
-    const Pi = window.Pi;
-    if (Pi) {
-      Pi.init({ version: "2.0", sandbox: true });
-    }
-
-    document.getElementById("pi-login-btn").addEventListener("click", async () => {
-      const status = document.getElementById("pi-status");
-      if (!Pi) {
-        status.textContent = "افتح الصفحة من داخل Pi Browser.";
-        return;
-      }
-      try {
-        const auth = await Pi.authenticate(["username"], function (payment) {
-          console.log("معاملة غير مكتملة:", payment);
-        });
-        status.textContent = "تم الدخول بنجاح: " + auth.user.username;
-        document.getElementById("places").style.display = "block";
-      } catch (err) {
-        status.textContent = "في وضع الاختبار: لم يكتمل الدخول.";
-        console.error(err);
-      }
-    });
-  </script>
+<h1>فسحني</h1>
+<p>أهلاً بك في تطبيق فسحني.</p>
+<button onclick="login()">دخول بحساب Pi</button>
+<p id="user"></p>
+<h2>أماكن للخروج</h2>
+<button onclick="nearest()">أقرب الأماكن ليا 📍</button>
+<p id="msg"></p>
+<div id="list"></div>
+<script>
+const places=[
+ {n:"حديقة الأزهر",t:"حديقة",a:30.0408,o:31.2646},
+ {n:"خان الخليلي",t:"تسوق وكافيهات",a:30.0477,o:31.2622},
+ {n:"برج القاهرة",t:"معلم",a:30.0459,o:31.2243},
+ {n:"كورنيش المعادي",t:"تمشية",a:29.9600,o:31.2500}
+];
+const $=id=>document.getElementById(id);
+function show(){
+ $("list").innerHTML=places.map(p=>`<div class="card"><b>${p.n}</b><br>${p.t}${p.d?" · "+p.d.toFixed(1)+" كم":""}</div>`).join("");
+}
+function nearest(){
+ $("msg").textContent="بنحدد موقعك...";
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const {latitude:a,longitude:o}=pos.coords;
+  places.forEach(p=>p.d=Math.hypot(p.a-a,(p.o-o)*Math.cos(a*Math.PI/180))*111);
+  places.sort((x,y)=>x.d-y.d);
+  $("msg").textContent="دي أقرب الأماكن ليك";
+  show();
+ },err=>$("msg").textContent="الموقع مش متاح، كود الخطأ: "+err.code);
+}
+async function login(){
+ try{
+  const r=await Pi.authenticate(["username"],()=>{});
+  $("user").textContent="تم الدخول بنجاح: "+r.user.username;
+ }catch(e){$("user").textContent="الدخول فشل";}
+}
+show();
+Pi.init({version:"2.0",sandbox:true});
+</script>
 </body>
 </html>
